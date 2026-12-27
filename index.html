@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Meu Dinheiro">
+<meta name="theme-color" content="#070a1c">
+<title>Meu Dinheiro</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="splash" aria-hidden="true"><div><svg viewBox="0 0 48 48"><path d="M10 33l9-10 7 6 12-14M29 15h9v9"/></svg></div><b>Meu Dinheiro</b></div>
+<main id="app"></main>
+<nav id="nav" hidden>
+  <button data-a="nav" data-v="inicio"></button><button data-a="nav" data-v="trans"></button>
+  <button class="fab" data-a="maisNovo" aria-label="Novo lançamento"></button>
+  <button data-a="nav" data-v="plan"></button><button data-a="nav" data-v="mais"></button>
+</nav>
+<div id="sheet" hidden></div>
+<div id="toast" role="status"></div>
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script src="views.js"></script>
+<script src="modules.js"></script>
+<script src="novo.js"></script>
+<script>
+(function(){const n={inicio:['home','Início'],trans:['list','Transações'],plan:['target','Planejamento'],mais:['menu','Mais']};
+document.querySelectorAll('#nav button[data-v]').forEach(x=>{const y=n[x.dataset.v];x.innerHTML=ico(IC[y[0]])+'<span>'+y[1]+'</span>'});
+document.querySelector('.fab').innerHTML=ico(IC.plus)})();
+</script>
+<script src="app.js"></script>
+<script src="nuvem.js"></script>
+</body>
+</html>
