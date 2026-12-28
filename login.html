@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entrar · Meu Estoque</title>
+<meta name="theme-color" content="#050818">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#050818;--ink:#f3f6ff;--mut:#98a3c7;--line:rgba(140,170,255,.18);--brand:#6c9bff;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(70% 40% at 10% 0,rgba(37,99,255,.45),transparent),radial-gradient(70% 40% at 100% 10%,rgba(124,58,237,.4),transparent),var(--bg);color:var(--ink);font:15px/1.5 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+main{width:100%;max-width:380px;display:grid;gap:18px}
+.logo{width:64px;height:64px;border-radius:20px;margin:0 auto;display:block}
+h1{margin:0;text-align:center;font-size:1.9rem;letter-spacing:-.03em}
+p{margin:0;text-align:center;color:var(--mut)}
+.abas{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border:1px solid var(--line);border-radius:99px}
+button,input{font:inherit;color:var(--ink)}
+button{border:0;border-radius:99px;background:none;padding:12px;font-weight:700;cursor:pointer}
+.abas button.on{background:rgba(108,155,255,.25)}
+form{display:grid;gap:12px}
+label{display:grid;gap:5px;color:var(--mut);font-size:.85rem}
+input{font-size:16px;width:100%;padding:13px 15px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.07)}
+.main{background:linear-gradient(135deg,#4f7cff,#7c5cff);padding:14px}
+.main:disabled{opacity:.6}
+#erro{color:#fb7185;min-height:1.5em}
+a{color:var(--brand)}
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="icon-192.png" alt="">
+  <div><h1>Meu Estoque</h1><p>Seus produtos, vendas e lucro na sua conta.</p></div>
+  <div id="semcfg" hidden><p>As contas ainda não foram configuradas (arquivo conta.js).</p><p><a href="index.html">Abrir o app</a></p></div>
+  <div id="area">
+    <div class="abas"><button type="button" id="tE" class="on">Entrar</button><button type="button" id="tC">Criar conta</button></div>
+  </div>
+  <form id="f">
+    <label>Usuário <input id="u" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+    <label>Senha <input id="s" type="password" autocomplete="current-password" required></label>
+    <label id="l2" hidden>Repita a senha <input id="s2" type="password" autocomplete="new-password"></label>
+    <p id="aviso2" hidden>Guarde bem a senha: sem e-mail, não dá para recuperar.</p>
+    <p id="erro" role="alert"></p>
+    <button class="main" id="ok" type="submit">Entrar</button>
+  </form>
+</main>
+<script src="conta.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let criar=false;
+function modo(c){criar=c;$('tC').classList.toggle('on',c);$('tE').classList.toggle('on',!c);$('l2').hidden=$('aviso2').hidden=!c;$('s2').required=c;$('s').autocomplete=c?'new-password':'current-password';$('ok').textContent=c?'Criar conta':'Entrar';$('erro').textContent=''}
+$('tE').onclick=()=>modo(false);$('tC').onclick=()=>modo(true);
+const ERROS={
+ 'auth/email-already-in-use':'Esse usuário já existe. Escolha outro.',
+ 'auth/invalid-credential':'Usuário ou senha incorretos.',
+ 'auth/user-not-found':'Usuário ou senha incorretos.',
+ 'auth/wrong-password':'Usuário ou senha incorretos.',
+ 'auth/too-many-requests':'Muitas tentativas. Aguarde alguns minutos.',
+ 'auth/network-request-failed':'Sem internet. Conecte e tente de novo.',
+ 'auth/operation-not-allowed':'Ative o método E-mail/senha no Firebase.',
+ 'auth/weak-password':'A senha precisa de pelo menos 6 caracteres.'
+};
+$('f').onsubmit=async e=>{
+  e.preventDefault();
+  const u=$('u').value.trim().toLowerCase(),s=$('s').value,erro=t=>$('erro').textContent=t;
+  if(!/^[a-z0-9_-]{3,20}$/.test(u))return erro('Usuário: 3 a 20 letras sem acento, números, _ ou -.');
+  if(s.length<6)return erro('A senha precisa de pelo menos 6 caracteres.');
+  if(criar&&s!==$('s2').value)return erro('As senhas não são iguais.');
+  $('ok').disabled=true;erro('');
+  try{await Conta.entrar(u,s,criar);location.replace('index.html')}
+  catch(x){erro(x.message==='sem-rede'?'Sem internet. Conecte e tente de novo.':ERROS[x.code]||'Não deu certo ('+(x.code||x.message)+').');$('ok').disabled=false}
+};
+if(!Conta.ATIVO){$('semcfg').hidden=false;$('area').hidden=$('f').hidden=true}
+else Conta.firebasePronto().then(Conta.usuarioAtual).then(u=>{
+  if(u){Conta.guardar(u,u.email.split('@')[0]);location.replace('index.html')}
+}).catch(()=>{});
+</script>
+</body>
+</html>
