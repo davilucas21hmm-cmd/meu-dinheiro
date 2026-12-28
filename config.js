@@ -2,6 +2,6 @@
    Vazio = login só neste aparelho, sem e-mail.
    Use SOMENTE a chave "publishable" (ou "anon"). NUNCA a "secret"/"service_role" nem a chave SMTP. */
 const NUVEM={
-  url:'',   // ex.: https://abcdefgh.supabase.co
-  chave:''  // ex.: sb_publishable_...
+  url:'',   // https://figqfbplhpcjazblrknt.supabase.co
+  chave:''  // sb_publishable_Ecp5KpPofKZkRvTDu_EICw_imv6Tqf2
 };
